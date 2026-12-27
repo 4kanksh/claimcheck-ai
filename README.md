@@ -4,9 +4,7 @@ ClaimCheck is a Retrieval-Augmented Generation (RAG) web application designed to
 
 **Live demo:** [claim-verification-rag.vercel.app](https://claim-verification-rag.vercel.app)
 
-![ClaimCheck home page with the claim form, example claims, how it works and the knowledge base](docs/screenshots/home.png)
-
-![A verified claim showing a Likely True verdict, a confidence score and the supporting evidence with reasoning](docs/screenshots/result.png)
+![Demo: a claim about Microsoft's gaming layoffs is checked and returns a Likely True verdict with the supporting evidence and reasoning](docs/demo.gif)
 
 ## 🛠️ Tech Stack
 
