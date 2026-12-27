@@ -51,7 +51,7 @@ GROQ_API_KEY=your_groq_key
 ```
    You need at least one of `GEMINI_API_KEY` or `GROQ_API_KEY`. The backend tries, in order:
    `gemini-2.5-flash` on each Gemini key, `gemini-2.5-flash-lite` (a separate quota), then Groq
-   (`llama-3.3-70b-versatile`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant`).
+   (`openai/gpt-oss-120b`, then `openai/gpt-oss-20b`).
    An option that is rate-limited is skipped for 60 seconds; one that refuses the key (for example
    Gemini's "free tier not available for this project") or doesn't know the model is skipped for an hour.
    Change the order with `GEMINI_MODELS` / `GROQ_MODELS` (comma-separated). Cerebras is also supported

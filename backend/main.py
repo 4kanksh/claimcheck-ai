@@ -74,7 +74,7 @@ FALLBACK_PROVIDERS = [
         "name": "Groq",
         "key": os.environ.get("GROQ_API_KEY", "").strip(),
         "url": "https://api.groq.com/openai/v1/chat/completions",
-        "models": _env_list("GROQ_MODELS", "llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant"),
+        "models": _env_list("GROQ_MODELS", "openai/gpt-oss-120b,openai/gpt-oss-20b"),
     },
     {
         "name": "Cerebras",
@@ -153,17 +153,21 @@ def _gemini_option(i: int, model: str):
 
 def _openai_compatible_option(provider: dict, model: str):
     async def call(prompt: str) -> str:
+        body = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt + "\nReturn only the JSON array, with no other text."}],
+            "temperature": 0,
+            # Caps the reply; some providers otherwise reserve a large output budget against rate limits.
+            "max_completion_tokens": 2048,
+        }
+        if "gpt-oss" in model:
+            # gpt-oss models reason before answering, and that reasoning counts against the cap above.
+            body["reasoning_effort"] = "low"
         async with httpx.AsyncClient(timeout=60) as client:
             r = await client.post(
                 provider["url"],
                 headers={"Authorization": f"Bearer {provider['key']}"},
-                json={
-                    "model": model,
-                    "messages": [{"role": "user", "content": prompt + "\nReturn only the JSON array, with no other text."}],
-                    "temperature": 0,
-                    # Caps the reply; some providers otherwise reserve a large output budget against rate limits.
-                    "max_completion_tokens": 1024,
-                },
+                json=body,
             )
         if r.status_code >= 400:
             raise ProviderError(r.status_code, f"{provider['name']} {r.status_code}: {r.text[:300]}")
